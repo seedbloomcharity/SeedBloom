@@ -145,20 +145,8 @@
 
   <!-- Centered Bloomerang donation widget -->
   <div class="donation-wrapper" style="display:flex; justify-content:center; align-items:center; flex-direction:column; width:100%; margin-top:20px;">
-    <script type="text/javascript" id="bloomerangForm8458240"></script>
-  </div>
-</section>
-
-
-
-<!-- Bloomerang donation widget starts below -->
-
-
-    <!-- Bloomerang donation widget -->
-    <script type="text/javascript" id="bloomerangForm8458240"></script>
-    <script type="text/javascript">
-      <script type="text/javascript" id="bloomerangForm8458240"></script>
-<pre><script type="text/javascript">
+<script type="text/javascript" id="bloomerangForm8458240"></script>
+<script type="text/javascript">
     var insertForm8458240 = function() {
         var html8458240 = '<style text=\'text/css\'>' + 
 '.donation-form label{color: #404040;' + 
@@ -754,6 +742,7 @@
 '' + 
 '</div>' + 
 '    ' + 
+'    <p id="preview-text" style="font-style:italic;font-size:13px;font-family:Prompt, sans-serif;letter-spacing:0.25px;display:none;">More payment information appears on your live form. For a complete preview, go to the forms list and select View Hosted Form.</p>' + 
 '    <div class="btn-group">' + 
 '      <input class="btn btn-submit btn-submit-donation" type="submit" value="Donate Now" id="express-submit" disabled="true" />' + 
 '    </div>' + 
@@ -768,7 +757,7 @@
                                                        '  <h2>Thank You for Your Donation!</h2>' +
                                                        '  <p>Your generous gift has been processed. We truly appreciate your continued support.\r\u003cbr /\u003e\r\u003cbr /\u003eThank you for making an impact on Jewish life in Voronezh, Russia.</p>' + 
                                                         '   ' + 
-                                                        '</div>';( function($) {if (Bloomerang.useDonationId('8458240')) { 
+                                                        '</div>';( function($) {Bloomerang.Data.StripeExpressAchUsesPaymentIntents = false;if (Bloomerang.useDonationId('8458240')) { 
                                 Bloomerang.useProcessor('8444929', 'StripeExpress', 'pk_live_iZYXFefCkt380zu63aqUIo7y');
                             } else {
                                 html8458240 = '<p style="color: red">Only one donation or event registration form can be used on each page.</p>';
@@ -809,14 +798,14 @@
                          Bloomerang.Data.PayPal.ProcessorAccountId = '5TCYMWCER9QCE';
                          Bloomerang.Data.PayPal.PartnerFeeId = 'DGXFVX3EJBNXU';
                        });
-                        jQuery("#donation-form .section.onepay h3").remove();
+                        
                     };
                     if (Bloomerang.paymentFormLoaded) {
                                             return false;
                                         }
                                         Bloomerang.paymentFormLoaded = true;
                       
-                        Bloomerang.reCaptchaV3SiteKey = '';
+                        Bloomerang.reCaptchaV3SiteKey = '6LfKfSQsAAAAAC8fPAWWsAhur58W3sngqjtpO6qS';
                         Bloomerang.gRecaptchaV3Threshold = 0.5;
 
                         window.captchaLoadCallback = function() {
@@ -859,11 +848,11 @@
                             Bloomerang.Util.load('https://www.google.com/recaptcha/api.js?onload=captchaLoadCallback&render=explicit',
                                 function() { return Bloomerang.gRecaptchaLoaded; },
                                 function() {
-                                    jQuery('.section.captcha').removeAttr('style');
+                                    jQuery('.donation-form .section.captcha').removeAttr('style');
                                     jQuery('form.donation-form').data('captcha-id', grecaptcha.render('captcha8458240', { 'sitekey' : '6LedbSEsAAAAAKqfne9SFM43nmI1u4xuE4dItK_v' }));
                                     
                                     if((Bloomerang.donationFormReCaptchaV3Flag && Bloomerang.isBloomerangHostedForm && Bloomerang.isDonationForm) || (Bloomerang.donationFormReCaptchaV3SelfHostedFlag && !Bloomerang.isBloomerangHostedForm && Bloomerang.reCaptchaV3SiteKey && Bloomerang.isDonationForm)) {
-                                        jQuery('.section.captcha').attr('style', 'display: none');
+                                        jQuery('.donation-form .section.captcha').attr('style', 'display: none');
                                     }
                                 },
                                 true,
@@ -878,7 +867,7 @@
                                               async function success (result) {
                                                 if(parseFloat(result.Score) < Bloomerang.gRecaptchaV3Threshold) {
                                                     Bloomerang.isForcePuzzle = true;
-                                                    jQuery('.section.captcha').attr('style', 'display: block');
+                                                    jQuery('.donation-form .section.captcha').attr('style', 'display: block');
                                                 } else {
 
                                                     const initialRecaptchaV3Token = await getRecaptchaV3Token();
@@ -897,7 +886,7 @@
                                                 
                                                function failure (result) {
                                                 Bloomerang.isForcePuzzle = true;
-                                                jQuery('.section.captcha').attr('style', 'display: block');
+                                                jQuery('.donation-form .section.captcha').attr('style', 'display: block');
                                                }
                                                 
                                                var data = {
@@ -924,6 +913,10 @@
                     
                     Bloomerang.useKey('pub_931a4655-5734-11ee-ae4c-02632d70d7e3');
 
+        if (typeof isPreviewMode !== 'undefined' && isPreviewMode) {
+          document.querySelector('#preview-text').style.display = 'block';
+        }
+        
         Bloomerang.isDonationForm=true;
         Bloomerang.Util.getDonationAmount = function() {
           return Number(accounting.unformat(jQuery(".donation-form .section.donation input[name='donation-level']:checked").val() || jQuery(".donation-form #donation-amount").val()));
@@ -1234,6 +1227,17 @@
         Bloomerang.Util.updateDonateButtonText = function() {
             var amount = Bloomerang.Util.getDonationAmount();
             var impactAmount = Bloomerang.Util.getDonationTrueImpactAmount();
+            if (Bloomerang.Util.isProcessorOnePay()) {
+              Bloomerang.Util.sendOnePayTotalAmount(Math.round((amount + impactAmount)*100));
+              Bloomerang.Util.sendOnePayAmount(Math.round(amount*100));
+              Bloomerang.Util.sendOnePayFeeCoveredAmount(Math.round(impactAmount*100));
+              Bloomerang.Util.sendOnePayIsFeeCovered(impactAmount>0);
+            }
+            // PID-186: refresh the Stripe (Express) Payment Element wallet amount when the donor
+            // changes the amount/fee, so the Apple/Google Pay sheet shows the correct total.
+            else if (Bloomerang.UsePaymentElement && Bloomerang.Util.onDonationAmountChanged) {
+              Bloomerang.Util.onDonationAmountChanged();
+            }
             jQuery(".btn-submit-donation").val("Donate Now " + accounting.formatMoney(amount + impactAmount));
         };
 
@@ -1699,7 +1703,7 @@
                         window.bloomerangLoadStarted = true;
                         var script = document.createElement('script');
                         script.type = 'text/javascript';
-                        script.src = 'https://crm.bloomerang.co/Content/Scripts/Api/Bloomerang-v2.js?nocache=1763512365';
+                        script.src = 'https://crm.bloomerang.co/Content/Scripts/Api/Bloomerang-v2.js?nocache=1795458364';
                         document.getElementsByTagName('head')[0].appendChild(script);
                         waitForBloomerangLoad(function() { Bloomerang.Util.requireJQueryValidationAndStripe(function() { insertForm8458240(); })});
                     }
@@ -1724,10 +1728,9 @@
                 };
 
                 startBloomerangLoad();
-</script></pre>
-    </script>
-
-  </section>
+</script>
+  </div>
+</section>
 
   <footer>
     &copy; 2025 Seed Bloom Charity
